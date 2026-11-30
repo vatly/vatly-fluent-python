@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.1.0a5 — 2026-11-30
+
+- Require `vatly-api-python==0.1.0a5`, which adds checkout and order discounts and
+  `add_version_string`, so Fluent's `User-Agent` token is now sent.
+- `with_percentage_discount()` and `with_amount_discount()` on the checkout and
+  subscription builders add a checkout discount: a percentage, or a fixed EUR
+  amount on the products' tax basis, with an optional description. It reduces each
+  product's first payment, after the trial for a subscription on trial. Each call
+  adds one; Vatly takes one per checkout for now.
 - `Vatly(...)` appends `vatly/vatly-fluent-python/<version>` to the SDK client's
   `User-Agent`, once per client, using the SDK's `add_version_string`
   (vatly/vatly-api-python#5). With an SDK that lacks it, nothing changes.
