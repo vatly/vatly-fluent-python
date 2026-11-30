@@ -4,13 +4,14 @@ import json
 import platform
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
 import pytest
 import vatly as vatly_sdk
 from vatly import AsyncVatlyClient, RequestOptions, VatlyForbiddenError, VatlyInvalidSignatureError
-from vatly.models import Subscription
+from vatly.models import EurMoney, Subscription
 from vatly.webhooks import compute_signature_v1
 
 import vatly_fluent
@@ -122,6 +123,39 @@ async def test_builders_reuse_detached_payload_and_record_entity(harness):
         assert body["customerId"] == "customer_shared"
     assert calls[0].headers["Idempotency-Key"] == "purchase:p1"
     assert (await db.checkouts.find(a.id)).entity == TEAM
+
+
+async def test_discount_helpers_send_one_checkout_discount(harness):
+    vatly, db, calls, responses = harness
+    responses.extend([resource("Checkout", id="checkout_a"), resource("Checkout", id="checkout_b")])
+    await (
+        vatly.subscribe()
+        .to_plan("subscription_plan_a")
+        .with_trial_days(14)
+        .with_amount_discount("10.00", "Launch")
+        .create()
+    )
+    await (
+        vatly.checkout_builder()
+        .with_items([{"id": "one_off_product_a"}])
+        .with_percentage_discount(Decimal("12.5"))
+        .create()
+    )
+    first, second = (json.loads(call.content) for call in calls)
+    assert first["discounts"] == [
+        {"description": "Launch", "amount": {"value": "10.00", "currency": "EUR"}}
+    ]
+    assert first["products"] == [{"id": "subscription_plan_a", "quantity": 1, "trialDays": 14}]
+    assert second["discounts"] == [{"percentage": "12.5"}]
+    assert "discounts" not in vatly.checkout_builder().payload()
+
+    # Each call appends; Vatly takes one discount for now, so two fail before sending.
+    two = vatly.checkout_builder().with_items([{"id": "one_off_product_a"}])
+    two.with_percentage_discount(10).with_amount_discount(EurMoney(value="5.00", currency="EUR"))
+    assert len(two.payload()["discounts"]) == 2
+    with pytest.raises(FluentError, match="Invalid checkout request"):
+        await two.create()
+    assert len(calls) == 2
 
 
 async def test_validation_fails_before_remote_call(harness):

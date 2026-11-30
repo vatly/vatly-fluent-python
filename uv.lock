@@ -1571,17 +1571,21 @@ wheels = [
 
 [[package]]
 name = "vatly-api-python"
-version = "0.1.0a4"
-source = { git = "https://github.com/vatly/vatly-api-python?rev=9535226f050cee0bec75a495babde4b90a8fc30f#9535226f050cee0bec75a495babde4b90a8fc30f" }
+version = "0.1.0a5"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/19/6c/c8929f6967d8a342e2a0662e4e41a8ee6199cf19b0c41c6ad0f8b47c0ef9/vatly_api_python-0.1.0a5.tar.gz", hash = "sha256:ae56264a0df7230f0fb64b3f51164b459624a28c79166cd65661f803f1b97fdd", size = 124105, upload-time = "2026-11-30T10:03:41.186Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/e1/0fb6af8ddc96352fc944aec8a0a18e22cc6ff39ec03637e4ca5bc00e87d4/vatly_api_python-0.1.0a5-py3-none-any.whl", hash = "sha256:7931d9d8b3b5dba528014b476e2fb762f78070e71c6a99fe7efbf192a9032f14", size = 43279, upload-time = "2026-11-30T10:03:40.098Z" },
+]
 
 [[package]]
 name = "vatly-fluent-python"
-version = "0.1.0a4"
+version = "0.1.0a5"
 source = { editable = "." }
 dependencies = [
     { name = "vatly-api-python" },
@@ -1598,7 +1602,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "vatly-api-python", git = "https://github.com/vatly/vatly-api-python?rev=9535226f050cee0bec75a495babde4b90a8fc30f" }]
+requires-dist = [{ name = "vatly-api-python", specifier = "==0.1.0a5" }]
 
 [package.metadata.requires-dev]
 dev = [

@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vatly-fluent-python"
-version = "0.1.0a4"
+version = "0.1.0a5"
 description = "Framework-independent fluent billing integrations built on the Vatly Python SDK"
 keywords = ["vatly", "merchant-of-record", "billing", "payments", "subscriptions", "vat", "ai"]
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"
-dependencies = ["vatly-api-python==0.1.0a4"]
+dependencies = ["vatly-api-python==0.1.0a5"]
 classifiers = ["Development Status :: 3 - Alpha", "Typing :: Typed", "Programming Language :: Python :: 3"]
 
 [project.urls]
@@ -30,12 +30,6 @@ dev = [
 
 [tool.uv]
 required-version = ">=0.12.9"
-
-# Until a released vatly-api-python ships add_version_string (vatly/vatly-api-python#5,
-# merged to its main), develop and test against that commit. Remove this, pin the
-# released SDK, and run `uv lock` before releasing.
-[tool.uv.sources]
-vatly-api-python = { git = "https://github.com/vatly/vatly-api-python", rev = "9535226f050cee0bec75a495babde4b90a8fc30f" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vatly_fluent"]

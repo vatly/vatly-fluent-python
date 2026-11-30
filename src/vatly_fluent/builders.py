@@ -4,12 +4,20 @@ import math
 from collections.abc import Sequence
 from copy import deepcopy
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any
 
 from pydantic import ValidationError
 from typing_extensions import Self
 from vatly import RequestOptions
-from vatly.models import BillingAddress, Checkout, CheckoutProduct, CreateCheckoutRequest, Metadata
+from vatly.models import (
+    BillingAddress,
+    Checkout,
+    CheckoutProduct,
+    CreateCheckoutRequest,
+    EurMoney,
+    Metadata,
+)
 
 from .contracts import CheckoutRecord, CustomerProfile, EntityRef, FluentError, Wiring, required
 
@@ -62,6 +70,42 @@ class CheckoutBuilder:
             if isinstance(address, BillingAddress)
             else deepcopy(address)
         )
+        return self
+
+    def with_percentage_discount(
+        self, percentage: int | float | str | Decimal, description: str | None = None
+    ) -> Self:
+        """Take a percentage off each product's first payment.
+
+        Renewals are charged the full price; for a subscription on trial the
+        discount comes off its first payment after the trial. The percentage must
+        be above 0 and below 100, with at most three decimals. Each call adds a
+        discount: Vatly takes one per checkout for now, so a second fails
+        validation before the request is sent.
+        """
+        value = str(percentage) if isinstance(percentage, Decimal) else percentage
+        return self._add_discount({"percentage": value}, description)
+
+    def with_amount_discount(self, amount: EurMoney | str, description: str | None = None) -> Self:
+        """Take a fixed EUR amount, such as ``"10.00"``, off the products' first payments.
+
+        The amount is on the products' tax basis: excluding taxes on tax-exclusive
+        prices, including them on tax-inclusive ones, also at the first payment
+        after a trial. It must be below the subtotal it discounts. Each call adds
+        a discount: Vatly takes one per checkout for now, so a second fails
+        validation before the request is sent.
+        """
+        money = (
+            {"value": amount, "currency": "EUR"}
+            if isinstance(amount, str)
+            else amount.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        )
+        return self._add_discount({"amount": money}, description)
+
+    def _add_discount(self, discount: dict[str, Any], description: str | None) -> Self:
+        if description is not None:
+            discount = {"description": description, **discount}
+        self._data.setdefault("discounts", []).append(discount)
         return self
 
     def with_items(self, items: Sequence[CheckoutProduct | dict[str, Any]]) -> Self:
